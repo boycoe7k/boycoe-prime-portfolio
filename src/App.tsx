@@ -1,97 +1,62 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
+import { useFrame } from '@react-three/fiber'
 import { Canvas } from '@react-three/fiber'
-import { Float, MeshDistortMaterial, OrbitControls, Sphere, Stars } from '@react-three/drei'
-import { ArrowDown, ArrowUpRight, Github, Mail, Moon, Sun, Menu, X, Code2, Sparkles, Layers3, Globe2 } from 'lucide-react'
+import { Float, Html, OrbitControls, Stars, Sparkles as DreiSparkles } from '@react-three/drei'
+import { ArrowDown, ArrowUpRight, Github, Mail, Moon, Sun, Menu, X, Code2, Sparkles, Layers3, Globe2, Smartphone, Cpu, ExternalLink, Radio, Wifi, Play, Database } from 'lucide-react'
+import type { Group, Mesh } from 'three'
+import commandCenter from './assets/command-center.png'
+import airtouchDevice from './assets/airtouch-device.png'
 
-const projects = [
-  { title: 'MOONIX MD', kind: 'WhatsApp automation', desc: 'A feature-rich WhatsApp assistant with useful tools, media workflows and group utilities.', tags: ['Node.js', 'JavaScript', 'Baileys'], initials: 'MX', tone: 'mint', href: 'https://github.com/boycoe7k/moonix-md' },
-  { title: 'NETFY', kind: 'Web hosting platform', desc: 'A modern hosting concept focused on making deployment simpler for developers.', tags: ['Web', 'Cloud', 'Deployment'], initials: 'N', tone: 'blue', href: 'https://netfy.co.zw' },
-  { title: 'MOVIE LAB', kind: 'Movie discovery app', desc: 'A movie discovery experience with search, categories and a dedicated watchlist.', tags: ['React', 'Android', 'API'], initials: 'ML', tone: 'violet', href: 'https://movie-lab.zone.id/' },
-  { title: 'G-FETCH', kind: 'Developer utility', desc: 'A utility for exploring repositories and fetching GitHub project assets.', tags: ['JavaScript', 'GitHub', 'Tools'], initials: 'GF', tone: 'amber', href: 'https://github.com/boycoe7k/g-fetch' }
+type Project = { title: string; kind: string; desc: string; tags: string[]; tone: string; art: 'browser' | 'terminal' | 'phone' | 'api' | 'github' | 'orb'; href: string; preview?: string; previewLabel?: string; apiPreview?: string }
+
+const projects: Project[] = [
+  { title: 'MOONIX MD', kind: 'WhatsApp automation', desc: 'A feature-rich WhatsApp assistant with media workflows, group utilities and an interactive browser dashboard.', tags: ['Node.js', 'Baileys', 'Automation'], tone: 'mint', art: 'browser', href: 'https://github.com/boycoe7k/moonix-md', preview: 'https://mxbot.netfy.co.zw', previewLabel: 'Open MX Bot', apiPreview: 'https://mxapi.netfy.co.zw' },
+  { title: 'NETFY', kind: 'Web hosting platform', desc: 'A modern hosting concept focused on making deployment simpler for developers.', tags: ['Web', 'Cloud', 'Deployment'], tone: 'blue', art: 'orb', href: 'https://github.com/boycoe7k/netfy', preview: 'https://netfy.co.zw', previewLabel: 'Live preview' },
+  { title: 'MOVIE LAB', kind: 'Movie discovery app', desc: 'A movie discovery experience with search, categories and a dedicated watchlist.', tags: ['React', 'Android', 'API'], tone: 'violet', art: 'browser', href: 'https://github.com/boycoe7k/movie-lab', preview: 'https://movie-lab.zone.id/', previewLabel: 'Live preview' },
+  { title: 'G-FETCH', kind: 'Developer utility', desc: 'A Vercel-ready GitHub utility for releases, repository ZIPs, source inspection and asset discovery.', tags: ['JavaScript', 'GitHub', 'Vercel'], tone: 'amber', art: 'github', href: 'https://github.com/boycoe7k/g-fetch', preview: 'https://g-fetch.vercel.app', previewLabel: 'Live preview' },
+  { title: 'VIDEO DOWNLOAD API', kind: 'Media backend', desc: 'An Express API powered by yt-dlp for permitted YouTube, TikTok, Facebook and Instagram media workflows.', tags: ['Node.js', 'Express', 'yt-dlp'], tone: 'orange', art: 'api', href: 'https://github.com/boycoe7k/video-download-api', previewLabel: 'View API repo' },
+  { title: 'AIRTOUCH', kind: 'Android prototype', desc: 'A purple-edition Android prototype with gesture settings, device pairing screens and a live CameraX preview.', tags: ['Java', 'XML', 'CameraX'], tone: 'purple', art: 'phone', href: 'https://github.com/boycoe7k/AirTouch-Android', preview: 'https://github.com/boycoe7k/AirTouch-Android/actions', previewLabel: 'Build APK' }
 ]
 
 function Scene() {
-  return <Canvas camera={{ position: [0, 0, 4.7], fov: 42 }} dpr={[1, 1.5]}>
-    <ambientLight intensity={1.5} />
-    <directionalLight position={[4, 5, 5]} intensity={2.8} />
-    <pointLight position={[-4, -2, -3]} color="#74d8b3" intensity={2} />
-    <Stars radius={35} depth={20} count={550} factor={2} fade speed={0.6} />
-    <Float speed={1.5} rotationIntensity={0.65} floatIntensity={1.15}>
-      <Sphere args={[1, 96, 96]} scale={1.2}>
-        <MeshDistortMaterial color="#7bdcb9" roughness={0.16} metalness={0.2} distort={0.36} speed={2.1} />
-      </Sphere>
-    </Float>
-    <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.65} />
+  const rig = useRef<Group>(null)
+  const ring = useRef<Mesh>(null)
+  useFrame((_, delta) => {
+    if (rig.current) { rig.current.rotation.y += delta * 0.16; rig.current.rotation.x = Math.sin(Date.now() * 0.00035) * 0.035 }
+    if (ring.current) ring.current.rotation.z -= delta * 0.2
+  })
+  return <Canvas camera={{ position: [0, 0.25, 6], fov: 38 }} dpr={[1, 1.5]}>
+    <ambientLight intensity={1.4} /><directionalLight position={[4, 5, 5]} intensity={2.4} color="#d9fff0" /><pointLight position={[-4, -2, -3]} color="#65dbb0" intensity={3} /><pointLight position={[3, 1, -2]} color="#91b7ff" intensity={2} />
+    <Stars radius={35} depth={20} count={650} factor={2} fade speed={0.8} /><DreiSparkles count={55} scale={5} size={2.5} speed={0.35} color="#8fe7c5" />
+    <group ref={rig}><Float speed={1.8} rotationIntensity={0.22} floatIntensity={0.5}>
+      <mesh position={[0, 0.1, 0]} rotation={[0.12, -0.12, 0]}><boxGeometry args={[3.55, 2.15, 0.18]} /><meshStandardMaterial color="#0b1715" roughness={0.2} metalness={0.85} /></mesh>
+      <mesh position={[0, 0.1, 0.11]}><planeGeometry args={[3.22, 1.82]} /><meshBasicMaterial color="#07100e" /><Html transform position={[0, 0, 0.02]} distanceFactor={3.4}><div className="screen-ui"><div className="screen-top"><span className="screen-dots"><i/><i/><i/></span><b>BOYCOE / COMMAND CENTER</b><span>LIVE</span></div><div className="screen-body"><div className="screen-sidebar"><span>01</span><span>02</span><span>03</span><span>04</span></div><div className="screen-main"><div className="screen-kicker">SYSTEM STATUS / 2026</div><strong>BUILDING<br/><em>WHAT'S NEXT</em></strong><div className="screen-bars"><i/><i/><i/><i/></div><div className="screen-footer"><span>IDEAS ONLINE</span><span>● 99.8%</span></div></div></div></div></Html></mesh>
+      <mesh position={[0, -1.34, 0]}><boxGeometry args={[1.55, 0.15, 0.72]} /><meshStandardMaterial color="#172622" roughness={0.25} metalness={0.7} /></mesh><mesh position={[0, -1.05, 0]}><boxGeometry args={[0.18, 0.5, 0.2]} /><meshStandardMaterial color="#203b34" roughness={0.25} metalness={0.7} /></mesh>
+    </Float><mesh ref={ring} rotation={[Math.PI / 2.2, 0, 0]}><torusGeometry args={[2.12, 0.015, 16, 128]} /><meshBasicMaterial color="#6fdbb6" transparent opacity={0.7} /></mesh>
+    <Float speed={2.4} rotationIntensity={0.8} floatIntensity={1}><mesh position={[-2.05, 0.9, 0.4]} rotation={[0.5, 0.3, 0.2]}><boxGeometry args={[0.43, 0.43, 0.43]} /><meshStandardMaterial color="#53c99d" emissive="#1c694f" emissiveIntensity={0.65} metalness={0.6} roughness={0.2} /></mesh></Float>
+    <Float speed={1.5} rotationIntensity={0.6} floatIntensity={1.2}><mesh position={[2.05, -0.55, 0.2]} rotation={[0.3, 0.6, 0.4]}><octahedronGeometry args={[0.35]} /><meshStandardMaterial color="#96b9ff" emissive="#334d9b" emissiveIntensity={0.55} metalness={0.65} roughness={0.15} /></mesh></Float></group>
+    <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.32} minPolarAngle={1.15} maxPolarAngle={1.95} />
   </Canvas>
 }
 
+function ProjectArt({ project }: { project: Project }) {
+  if (project.art === 'phone') return <div className="art-device"><img src={airtouchDevice} alt="AirTouch Android concept device" /><div className="device-glow"/></div>
+  if (project.art === 'browser') return <div className="art-browser"><div className="browser-bar"><i/><i/><i/><span>boycoe.dev / preview</span></div><div className="browser-content"><div className="browser-nav"/><strong>{project.title === 'MOVIE LAB' ? 'Find your next' : 'Build something'}<br/><em>{project.title === 'MOVIE LAB' ? 'favourite film.' : 'worth shipping.'}</em></strong><div className="browser-cards"><i/><i/><i/></div></div></div>
+  if (project.art === 'api') return <div className="art-terminal"><div className="terminal-head"><span>API / MEDIA</span><b>●</b></div><div className="terminal-code"><span><em>POST</em> /api/media/info</span><span className="muted">{`{ "platform": "youtube" }`}</span><span><em>200</em> · download ready</span><span className="cursor"/></div></div>
+  if (project.art === 'github') return <div className="art-github"><Github size={45}/><div className="gh-lines"><i/><i/><i/><i/></div><span>RELEASES / ASSETS / SOURCE</span></div>
+  return <div className="art-orb"><div className="orb-core"><Cpu size={31}/></div><i/><i/><i/></div>
+}
+
 function App() {
-  const [dark, setDark] = useState(false)
-  const [menu, setMenu] = useState(false)
-  const { scrollYProgress } = useScroll()
-  const progress = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
-  const nav = ['About', 'Projects', 'Stack', 'Contact']
-  const close = () => setMenu(false)
-
-  return <main className={dark ? 'app dark' : 'app'}>
-    <motion.div className="progress" style={{ width: progress }} />
-    <header className="header">
-      <a className="brand" href="#home" onClick={close}><span className="brand-icon">B.</span> BOYCOE<span className="green">.</span></a>
-      <nav className={menu ? 'nav open' : 'nav'}>{nav.map(n => <a key={n} href={'#' + n.toLowerCase()} onClick={close}>{n}</a>)}</nav>
-      <div className="header-actions">
-        <button className="round-btn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? <Sun size={17}/> : <Moon size={17}/>}</button>
-        <a className="talk-btn" href="#contact">Let's talk <ArrowUpRight size={15}/></a>
-        <button className="round-btn mobile-menu" onClick={() => setMenu(!menu)} aria-label="Toggle navigation">{menu ? <X/> : <Menu/>}</button>
-      </div>
-    </header>
-
-    <section className="hero wrap" id="home">
-      <div className="hero-copy">
-        <motion.div className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><i/> AVAILABLE FOR COOL IDEAS <span className="eyebrow-rule"/></motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .1 }}>Building ideas.<br/><span className="gradient">Engineering</span><br/>possibilities<span className="green">.</span></motion.h1>
-        <motion.p className="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }}>I'm <b>Boycoe</b> — AKA <b>Boycoe × Prime</b>. Developer, builder and curious mind turning ideas into digital experiences.</motion.p>
-        <motion.div className="hero-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .6 }}>
-          <a className="btn primary" href="#projects">Explore my work <ArrowUpRight size={17}/></a>
-          <a className="btn secondary" href="#contact">Get in touch <Mail size={16}/></a>
-        </motion.div>
-        <div className="social-row"><a href="https://github.com/boycoe7k" target="_blank" rel="noreferrer"><Github size={16}/> GitHub</a><span>·</span><span>Zimbabwe 🇿🇼</span></div>
-      </div>
-      <motion.div className="visual" initial={{ opacity: 0, scale: .82 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .9, delay: .2 }}>
-        <div className="visual-glow"/><div className="scene"><Scene/></div>
-        <motion.div className="float-chip chip-one" animate={{ y: [0, -9, 0] }} transition={{ duration: 4, repeat: Infinity }}><Code2 size={17}/> Building with code</motion.div>
-        <motion.div className="float-chip chip-two" animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity }}><Sparkles size={17}/> Always creating</motion.div>
-        <div className="scene-caption"><span>01 / CREATIVE MODE</span><span>● LIVE OBJECT</span></div>
-      </motion.div>
-      <a className="scroll" href="#about"><ArrowDown size={15}/> SCROLL TO EXPLORE</a><span className="hero-date">PORTFOLIO / 2026</span>
-    </section>
-
-    <section className="about wrap section" id="about">
-      <div className="label"><span>01</span> / A LITTLE ABOUT ME</div>
-      <div className="about-grid"><h2>Curiosity is my<br/><em>favourite tool.</em></h2><div className="about-copy"><p>I enjoy exploring how technology works and building things that make digital experiences better. From web platforms to automation tools, I like taking an idea from a rough concept to something people can actually use.</p><p>I'm always learning, experimenting and finding new ways to build.</p><div className="signature">BOYCOE <span>× PRIME</span></div></div></div>
-      <div className="stats"><div><b>05<span>+</span></b><small>PROJECTS & EXPERIMENTS</small></div><div><b>∞</b><small>IDEAS TO EXPLORE</small></div><div><b>24/7</b><small>LEARNING MODE</small></div></div>
-    </section>
-
-    <section className="projects wrap section" id="projects">
-      <div className="section-head"><div><div className="label"><span>02</span> / SELECTED WORK</div><h2>Things I've <span className="gradient">built.</span></h2></div><p>A few projects from my corner of the internet.<br/>More experiments are always in progress.</p></div>
-      <div className="project-grid">{projects.map((p, i) => <motion.a className={'project ' + p.tone} href={p.href} target="_blank" rel="noreferrer" key={p.title} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: i * .08 }} whileHover={{ y: -7 }}>
-        <div className="project-top"><span>0{i+1} / PROJECT</span><ArrowUpRight size={18}/></div>
-        <div className="project-art"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><strong>{p.initials}</strong></div>
-        <div className="project-copy"><small>{p.kind}</small><h3>{p.title}</h3><p>{p.desc}</p><div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div></div>
-      </motion.a>)}</div>
-    </section>
-
-    <section className="stack wrap section" id="stack">
-      <div className="label"><span>03</span> / MY TOOLKIT</div><div className="section-head"><h2>Tools of the <span className="gradient">trade.</span></h2><p>Technologies I use, learn and experiment with.</p></div>
-      <div className="stack-grid">{[['01','JavaScript','The language of the web'],['02','TypeScript','Making code more confident'],['03','React','Building user interfaces'],['04','Node.js','Server-side JavaScript'],['05','C++','Exploring systems and logic'],['06','Git & GitHub','Version control & collaboration']].map(([n,t,d])=><div className="stack-item" key={t}><span>{n}</span><div><h3>{t}</h3><p>{d}</p></div><ArrowUpRight size={17}/></div>)}</div>
-      <div className="stack-note"><Layers3 size={18}/> CURRENTLY LEARNING, ALWAYS EVOLVING</div>
-    </section>
-
-    <section className="contact wrap section" id="contact">
-      <div className="contact-panel"><div className="contact-orb"><Globe2 size={34}/></div><div className="label"><span>04</span> / HAVE AN IDEA?</div><h2>Let's make<br/><span className="gradient">something happen.</span></h2><p>Have a project, collaboration or interesting idea? I'd be glad to hear about it.</p><a className="btn primary" href="mailto:hello@boycoe.dev">Say hello <ArrowUpRight size={17}/></a></div>
-    </section>
-
-    <footer className="footer wrap"><a className="brand" href="#home"><span className="brand-icon">B.</span> BOYCOE<span className="green">.</span></a><span>AKA BOYCOE × PRIME</span><span>© 2026 · BUILT WITH CURIOSITY</span><a href="https://github.com/boycoe7k" target="_blank" rel="noreferrer"><Github size={17}/></a></footer>
+  const [dark, setDark] = useState(false); const [menu, setMenu] = useState(false); const { scrollYProgress } = useScroll(); const progress = useTransform(scrollYProgress, [0, 1], ['0%', '100%']); const nav = ['About', 'Projects', 'Stack', 'Contact']; const close = () => setMenu(false)
+  return <main className={dark ? 'app dark' : 'app'}><motion.div className="progress" style={{ width: progress }} /><header className="header"><a className="brand" href="#home" onClick={close}><span className="brand-icon">B.</span> BOYCOE<span className="green">.</span></a><nav className={menu ? 'nav open' : 'nav'}>{nav.map(n => <a key={n} href={'#' + n.toLowerCase()} onClick={close}>{n}</a>)}</nav><div className="header-actions"><button className="round-btn" onClick={() => setDark(!dark)} aria-label="Toggle theme">{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><a className="talk-btn" href="#contact">Let's talk <ArrowUpRight size={15}/></a><button className="round-btn mobile-menu" onClick={() => setMenu(!menu)} aria-label="Toggle navigation">{menu ? <X/> : <Menu/>}</button></div></header>
+    <section className="hero wrap" id="home"><div className="hero-copy"><motion.div className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><i/> AVAILABLE FOR COOL IDEAS <span className="eyebrow-rule"/></motion.div><motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .1 }}>Building ideas.<br/><span className="gradient">Engineering</span><br/>possibilities<span className="green">.</span></motion.h1><motion.p className="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }}>I'm <b>Boycoe</b> — AKA <b>Boycoe × Prime</b>. Developer, builder and curious mind turning ideas into digital experiences.</motion.p><motion.div className="hero-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .6 }}><a className="btn primary" href="#projects">Explore my work <ArrowUpRight size={17}/></a><a className="btn secondary" href="#contact">Get in touch <Mail size={16}/></a></motion.div><div className="social-row"><a href="https://github.com/boycoe7k" target="_blank" rel="noreferrer"><Github size={16}/> GitHub</a><span>·</span><a href="https://whatsapp.com/channel/0029VbBxPYN2kNFj3I1H1e0f" target="_blank" rel="noreferrer"><Radio size={15}/> WhatsApp channel</a><span>·</span><span>Zimbabwe</span></div></div><motion.div className="visual" initial={{ opacity: 0, scale: .82 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .9, delay: .2 }}><div className="visual-backdrop" style={{ backgroundImage: `url(${commandCenter})` }}/><div className="visual-glow"/><div className="scene"><Scene/></div><motion.div className="float-chip chip-one" animate={{ y: [0, -9, 0] }} transition={{ duration: 4, repeat: Infinity }}><Code2 size={17}/> Building with code</motion.div><motion.div className="float-chip chip-two" animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity }}><Sparkles size={17}/> Always creating</motion.div><div className="scene-caption"><span>01 / CREATIVE MODE</span><span>● LIVE COMMAND CENTER</span></div></motion.div><a className="scroll" href="#about"><ArrowDown size={15}/> SCROLL TO EXPLORE</a><span className="hero-date">PORTFOLIO / 2026</span></section>
+    <section className="about wrap section" id="about"><div className="label"><span>01</span> / A LITTLE ABOUT ME</div><div className="about-grid"><h2>Curiosity is my<br/><em>favourite tool.</em></h2><div className="about-copy"><p>I enjoy exploring how technology works and building things that make digital experiences better. From web platforms to automation tools, I like taking an idea from a rough concept to something people can actually use.</p><p>I'm always learning, experimenting and finding new ways to build.</p><div className="signature">BOYCOE <span>× PRIME</span></div></div></div><div className="stats"><div><b>06<span>+</span></b><small>PROJECTS & EXPERIMENTS</small></div><div><b>∞</b><small>IDEAS TO EXPLORE</small></div><div><b>24/7</b><small>LEARNING MODE</small></div></div></section>
+    <section className="projects wrap section" id="projects"><div className="section-head"><div><div className="label"><span>02</span> / SELECTED WORK</div><h2>Things I've <span className="gradient">built.</span></h2></div><p>Real projects, real source code and<br/>live previews where they exist.</p></div><div className="project-grid">{projects.map((p, i) => <motion.article className={'project ' + p.tone} key={p.title} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: i * .06 }} whileHover={{ y: -7 }}><div className="project-top"><span>0{i + 1} / PROJECT</span><ArrowUpRight size={18}/></div><div className="project-art"><ProjectArt project={p}/></div><div className="project-copy"><small>{p.kind}</small><h3>{p.title}</h3><p>{p.desc}</p><div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{p.preview ? <a className="project-link live" href={p.preview} target="_blank" rel="noreferrer"><Play size={13}/>{p.previewLabel || 'Live preview'}</a> : <a className="project-link" href={p.href} target="_blank" rel="noreferrer"><Github size={13}/>{p.previewLabel || 'View source'}</a>}{p.apiPreview && <a className="project-link live" href={p.apiPreview} target="_blank" rel="noreferrer"><Database size={13}/> MX API</a>}<a className="project-link source" href={p.href} target="_blank" rel="noreferrer"><ExternalLink size={13}/> Repository</a></div></div></motion.article>)}</div></section>
+    <section className="stack wrap section" id="stack"><div className="label"><span>03</span> / MY TOOLKIT</div><div className="section-head"><h2>Tools of the <span className="gradient">trade.</span></h2><p>Technologies I use, learn and experiment with.</p></div><div className="stack-grid">{[['01','JavaScript','The language of the web'],['02','TypeScript','Making code more confident'],['03','React','Building user interfaces'],['04','Node.js','Server-side JavaScript'],['05','C++','Exploring systems and logic'],['06','Git & GitHub','Version control & collaboration']].map(([n,t,d])=><div className="stack-item" key={t}><span>{n}</span><div><h3>{t}</h3><p>{d}</p></div><ArrowUpRight size={17}/></div>)}</div><div className="stack-note"><Layers3 size={18}/> CURRENTLY LEARNING, ALWAYS EVOLVING</div></section>
+    <section className="contact wrap section" id="contact"><div className="contact-panel"><div className="contact-orb"><Globe2 size={34}/></div><div className="label"><span>04</span> / HAVE AN IDEA?</div><h2>Let's make<br/><span className="gradient">something happen.</span></h2><p>Have a project, collaboration or interesting idea? Reach me directly on WhatsApp, follow the channel, or send an email.</p><div className="contact-actions"><a className="btn primary" href="https://wa.me/263781021754" target="_blank" rel="noreferrer"><Smartphone size={17}/> WhatsApp 1 <ArrowUpRight size={15}/></a><a className="btn secondary" href="https://wa.me/263790071828" target="_blank" rel="noreferrer"><Smartphone size={17}/> WhatsApp 2 <ArrowUpRight size={15}/></a><a className="btn channel" href="https://whatsapp.com/channel/0029VbBxPYN2kNFj3I1H1e0f" target="_blank" rel="noreferrer"><Radio size={17}/> Join channel <ArrowUpRight size={15}/></a></div><div className="contact-details"><a href="mailto:hello@boycoe.dev"><Mail size={15}/> hello@boycoe.dev</a><span><Wifi size={15}/> Available in Zimbabwe + online</span></div></div></section>
+    <footer className="footer wrap"><a className="brand" href="#home"><span className="brand-icon">B.</span> BOYCOE<span className="green">.</span></a><span>AKA BOYCOE × PRIME</span><span>© 2026 · BUILT WITH CURIOSITY</span><div className="footer-links"><a href="https://whatsapp.com/channel/0029VbBxPYN2kNFj3I1H1e0f" target="_blank" rel="noreferrer" aria-label="WhatsApp channel"><Radio size={17}/></a><a href="https://github.com/boycoe7k" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a></div></footer>
   </main>
 }
 export default App
