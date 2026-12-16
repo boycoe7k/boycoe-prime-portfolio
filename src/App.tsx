@@ -1,10 +1,6 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useFrame } from '@react-three/fiber'
-import { Canvas } from '@react-three/fiber'
-import { Float, Html, OrbitControls, Stars, Sparkles as DreiSparkles } from '@react-three/drei'
 import { ArrowDown, ArrowUpRight, Github, Mail, Moon, Sun, Menu, X, Code2, Sparkles, Layers3, Globe2, Smartphone, Cpu, ExternalLink, Radio, Wifi, Play, Database } from 'lucide-react'
-import type { Group, Mesh } from 'three'
 import commandCenter from './assets/command-center.png'
 import airtouchDevice from './assets/airtouch-device.png'
 
@@ -20,24 +16,29 @@ const projects: Project[] = [
 ]
 
 function Scene() {
-  const rig = useRef<Group>(null)
-  const ring = useRef<Mesh>(null)
-  useFrame((_, delta) => {
-    if (rig.current) { rig.current.rotation.y += delta * 0.16; rig.current.rotation.x = Math.sin(Date.now() * 0.00035) * 0.035 }
-    if (ring.current) ring.current.rotation.z -= delta * 0.2
-  })
-  return <Canvas camera={{ position: [0, 0.25, 6], fov: 38 }} dpr={[1, 1.5]}>
-    <ambientLight intensity={1.4} /><directionalLight position={[4, 5, 5]} intensity={2.4} color="#d9fff0" /><pointLight position={[-4, -2, -3]} color="#65dbb0" intensity={3} /><pointLight position={[3, 1, -2]} color="#91b7ff" intensity={2} />
-    <Stars radius={35} depth={20} count={650} factor={2} fade speed={0.8} /><DreiSparkles count={55} scale={5} size={2.5} speed={0.35} color="#8fe7c5" />
-    <group ref={rig}><Float speed={1.8} rotationIntensity={0.22} floatIntensity={0.5}>
-      <mesh position={[0, 0.1, 0]} rotation={[0.12, -0.12, 0]}><boxGeometry args={[3.55, 2.15, 0.18]} /><meshStandardMaterial color="#0b1715" roughness={0.2} metalness={0.85} /></mesh>
-      <mesh position={[0, 0.1, 0.11]}><planeGeometry args={[3.22, 1.82]} /><meshBasicMaterial color="#07100e" /><Html transform position={[0, 0, 0.02]} distanceFactor={3.4}><div className="screen-ui"><div className="screen-top"><span className="screen-dots"><i/><i/><i/></span><b>BOYCOE / COMMAND CENTER</b><span>LIVE</span></div><div className="screen-body"><div className="screen-sidebar"><span>01</span><span>02</span><span>03</span><span>04</span></div><div className="screen-main"><div className="screen-kicker">SYSTEM STATUS / 2026</div><strong>BUILDING<br/><em>WHAT'S NEXT</em></strong><div className="screen-bars"><i/><i/><i/><i/></div><div className="screen-footer"><span>IDEAS ONLINE</span><span>● 99.8%</span></div></div></div></div></Html></mesh>
-      <mesh position={[0, -1.34, 0]}><boxGeometry args={[1.55, 0.15, 0.72]} /><meshStandardMaterial color="#172622" roughness={0.25} metalness={0.7} /></mesh><mesh position={[0, -1.05, 0]}><boxGeometry args={[0.18, 0.5, 0.2]} /><meshStandardMaterial color="#203b34" roughness={0.25} metalness={0.7} /></mesh>
-    </Float><mesh ref={ring} rotation={[Math.PI / 2.2, 0, 0]}><torusGeometry args={[2.12, 0.015, 16, 128]} /><meshBasicMaterial color="#6fdbb6" transparent opacity={0.7} /></mesh>
-    <Float speed={2.4} rotationIntensity={0.8} floatIntensity={1}><mesh position={[-2.05, 0.9, 0.4]} rotation={[0.5, 0.3, 0.2]}><boxGeometry args={[0.43, 0.43, 0.43]} /><meshStandardMaterial color="#53c99d" emissive="#1c694f" emissiveIntensity={0.65} metalness={0.6} roughness={0.2} /></mesh></Float>
-    <Float speed={1.5} rotationIntensity={0.6} floatIntensity={1.2}><mesh position={[2.05, -0.55, 0.2]} rotation={[0.3, 0.6, 0.4]}><octahedronGeometry args={[0.35]} /><meshStandardMaterial color="#96b9ff" emissive="#334d9b" emissiveIntensity={0.55} metalness={0.65} roughness={0.15} /></mesh></Float></group>
-    <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.32} minPolarAngle={1.15} maxPolarAngle={1.95} />
-  </Canvas>
+  return (
+    <div className="scene-css" aria-label="Animated command center">
+      <div className="scene-stars" />
+      <div className="orbit-ring ring-one" />
+      <div className="orbit-ring ring-two" />
+      <div className="monitor-3d">
+        <div className="monitor-bezel">
+          <div className="screen-ui">
+            <div className="screen-top"><span className="screen-dots"><i /><i /><i /></span><b>BOYCOE / COMMAND CENTER</b><span>LIVE</span></div>
+            <div className="screen-body">
+              <div className="screen-sidebar"><span>01</span><span>02</span><span>03</span><span>04</span></div>
+              <div className="screen-main"><div className="screen-kicker">SYSTEM STATUS / 2026</div><strong>BUILDING<br /><em>WHAT'S NEXT</em></strong><div className="screen-bars"><i /><i /><i /><i /></div><div className="screen-footer"><span>IDEAS ONLINE</span><span>● 99.8%</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div className="monitor-neck" />
+        <div className="monitor-foot" />
+      </div>
+      <div className="scene-node node-a"><span>JS</span></div>
+      <div className="scene-node node-b"><span>API</span></div>
+      <div className="scene-node node-c"><span>+</span></div>
+    </div>
+  )
 }
 
 function ProjectArt({ project }: { project: Project }) {
